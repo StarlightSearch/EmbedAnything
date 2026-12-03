@@ -658,9 +658,10 @@ class EmbeddingModel:
         """
         Loads an embedding model from the Hugging Face model hub.
 
-        The model architecture (BERT, Jina, CLIP, ModernBERT, Qwen3, Gemma3,
-        Model2Vec, SPLADE, ColPali, etc.) is auto-detected from the model's
-        `config.json`, so `WhichModel` is no longer required here.
+        The model architecture (BERT, Jina, CLIP, SigLIP, DINOv2, ResNet-18,
+        ModernBERT, Qwen3, Gemma3, Model2Vec, SPLADE, ColPali, etc.) is
+        auto-detected from the model's `config.json`, so `WhichModel` is no
+        longer required here.
 
         Attributes:
             model_id: The ID of the model on the Hugging Face Hub.
@@ -922,6 +923,31 @@ class EmbeddingModel:
         Returns:
             A list of EmbedData objects.
         """
+
+    def embed_image_directory(
+        self,
+        directory: str,
+        config: ImageEmbedConfig | None = None,
+        adapter: Adapter | None = None,
+    ) -> list[EmbedData]:
+        """Embeds the images in a directory and returns normalized feature embeddings."""
+
+    def classify_image(self, image_path: str) -> list[float]:
+        """Returns raw classification logits for a single image.
+
+        The output is not softmaxed, normalized, or mapped to labels. Models
+        without a classifier head raise ValueError.
+        """
+
+    def classify_images(
+        self,
+        image_paths: list[str],
+        batch_size: int | None = None,
+    ) -> list[list[float]]:
+        """Returns raw classification logits for a batch of images."""
+
+    def supports_classification(self) -> bool:
+        """Whether the loaded model exposes a classifier head."""
 
     def embed_directory_stream(
         self,

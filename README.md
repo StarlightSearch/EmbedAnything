@@ -177,6 +177,9 @@ for item in data:
 | Jina  | [Jina Models](https://huggingface.co/collections/jinaai/jina-embeddings-v2-65708e3ec4993b8fb968e744) | 
 | Bert | All Bert based models |
 | CLIP | openai/clip-* | 
+| SigLIP | google/siglip-* |
+| ResNet-18 | microsoft/resnet-18 (basic ResNet-18 only; unsharded safetensors; 512-d features and 1000-d raw ImageNet logits) |
+| DINOv2 | facebook/dinov2-* |
 | Whisper| [OpenAI Whisper models](https://huggingface.co/collections/openai/whisper-release-6501bba2cf999715fd953013)|
 | ColPali | starlight-ai/colpali-v1.2-merged-onnx|
 | Colbert | answerdotai/answerai-colbert-small-v1, jinaai/jina-colbert-v2 and more |
@@ -186,6 +189,20 @@ for item in data:
 | Gemma3 | google/embeddinggemma-300m and other Gemma3 embedding models |
 | Reranker | [Jina Reranker Models](https://huggingface.co/jinaai/jina-reranker-v2-base-multilingual), Xenova/bge-reranker, Qwen/Qwen3-Reranker-4B |
 
+ResNet-18 support is limited to the basic ResNet-18 layout (512 output
+features). It loads only an unsharded `model.safetensors` checkpoint; `.bin`
+and sharded checkpoints are not supported. Feature extraction returns 512-d
+L2-normalized ImageNet features, while `classify_image()` / `classify_images()`
+return 1000-d raw logits without softmax or label conversion. Feature-only
+`ResNetModel` checkpoints are supported for embeddings and reject
+classification. See the [image guide](docs/guides/images.md#resnet-18-image-features-and-imagenet-classification)
+for preprocessing and test details.
+
+> **Rust API note:** adding ResNet support introduced the public
+> `VisionEncoderModel::ResNet` variant and new public fields on
+> `VisionEncoderEmbedder`, so downstream exhaustive matches or external struct
+> literals may require changes. This release is not fully backward-compatible
+> at the Rust type level.
 
 ## Custom Pooling Strategy
 

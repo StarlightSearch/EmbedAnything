@@ -10,4 +10,4 @@ pub use builder::EmbedderBuilder;
 pub use embedder::Embedder;
 pub use text::{TextEmbed, TextEmbedder};
 pub use types::{EmbedData, EmbeddingResult};
-pub use vision::{EmbedImage, VisionEmbedder};
+pub use vision::{ClassifyImage, EmbedImage, VisionEmbedder};
