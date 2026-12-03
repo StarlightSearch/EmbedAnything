@@ -9,7 +9,7 @@ use crate::hf_hub_utils::{build_client, download_file, model_repo};
 
 use super::text::{TextEmbed, TextEmbedder};
 use super::types::{EmbedData, EmbeddingResult};
-use super::vision::{EmbedImage, VisionEmbedder};
+use super::vision::{ClassifyImage, EmbedImage, VisionEmbedder};
 
 pub enum Embedder {
     Text(TextEmbedder),
@@ -59,12 +59,14 @@ impl Embedder {
                 revision,
                 token,
             )?))),
-            "Dinov2Model" => Ok(Self::Vision(Box::new(VisionEmbedder::from_pretrained_hf(
-                architecture,
-                model_id,
-                revision,
-                token,
-            )?))),
+            "Dinov2Model" | "ResNetForImageClassification" | "ResNetModel" => {
+                Ok(Self::Vision(Box::new(VisionEmbedder::from_pretrained_hf(
+                    architecture,
+                    model_id,
+                    revision,
+                    token,
+                )?)))
+            }
             "BertModel" => Ok(Self::Text(TextEmbedder::from_pretrained_hf(
                 architecture,
                 model_id,
@@ -255,6 +257,37 @@ impl From<Embedder> for TextEmbedder {
         match value {
             Embedder::Text(value) => value,
             _ => panic!("Invalid embedder type"),
+        }
+    }
+}
+
+impl ClassifyImage for Embedder {
+    fn classify_image<T: AsRef<std::path::Path>>(&self, image_path: T) -> anyhow::Result<Vec<f32>> {
+        match self {
+            Self::Vision(embedder) => embedder.classify_image(image_path),
+            _ => Err(anyhow!(
+                "model does not expose classification logits; load a vision model with a classifier head"
+            )),
+        }
+    }
+
+    fn classify_images<T: AsRef<std::path::Path>>(
+        &self,
+        image_paths: &[T],
+        batch_size: Option<usize>,
+    ) -> anyhow::Result<Vec<Vec<f32>>> {
+        match self {
+            Self::Vision(embedder) => embedder.classify_images(image_paths, batch_size),
+            _ => Err(anyhow!(
+                "model does not expose classification logits; load a vision model with a classifier head"
+            )),
+        }
+    }
+
+    fn supports_classification(&self) -> bool {
+        match self {
+            Self::Vision(embedder) => embedder.supports_classification(),
+            _ => false,
         }
     }
 }

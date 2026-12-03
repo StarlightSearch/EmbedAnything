@@ -2,7 +2,7 @@ pub mod config;
 pub mod models;
 #[cfg(feature = "aws")]
 pub mod s3_client;
-use embed_anything::embeddings::embed::{TextEmbedder, VisionEmbedder};
+use embed_anything::embeddings::embed::{ClassifyImage, TextEmbedder, VisionEmbedder};
 use embed_anything::{
     self,
     config::TextEmbedConfig,
@@ -191,7 +191,12 @@ impl EmbeddingModel {
             Some(Pooling::LastToken) => Some(embed_anything::embeddings::local::pooling::Pooling::LastToken),
             None => None,
         };
-        let model = Embedder::from_pretrained_hf(model_id, revision, token, dtype, pooling).unwrap();
+        let model = Embedder::from_pretrained_hf(model_id, revision, token, dtype, pooling)
+            .map_err(|error| {
+                PyValueError::new_err(format!(
+                    "Failed to load Hugging Face model `{model_id}`: {error:#}"
+                ))
+            })?;
         Ok(EmbeddingModel {
             inner: Arc::new(model),
         })
@@ -383,6 +388,34 @@ impl EmbeddingModel {
         adapter: Option<PyObject>,
     ) -> PyResult<Option<Vec<EmbedData>>> {
         embed_image_directory(directory, self, config, adapter)
+    }
+
+    /// Return raw, unnormalized classification logits for one image.
+    ///
+    /// Raises `ValueError` if the loaded model has no classifier head.
+    #[pyo3(signature = (image_path))]
+    pub fn classify_image(&self, image_path: PathBuf) -> PyResult<Vec<f32>> {
+        ClassifyImage::classify_image(&*self.inner, &image_path)
+            .map_err(|error| PyValueError::new_err(error.to_string()))
+    }
+
+    /// Return raw, unnormalized classification logits for a batch of images.
+    ///
+    /// Raises `ValueError` if the loaded model has no classifier head or if
+    /// `batch_size` is zero.
+    #[pyo3(signature = (image_paths, batch_size=None))]
+    pub fn classify_images(
+        &self,
+        image_paths: Vec<PathBuf>,
+        batch_size: Option<usize>,
+    ) -> PyResult<Vec<Vec<f32>>> {
+        ClassifyImage::classify_images(&*self.inner, &image_paths, batch_size)
+            .map_err(|error| PyValueError::new_err(error.to_string()))
+    }
+
+    /// Whether the loaded model exposes a classifier head.
+    pub fn supports_classification(&self) -> bool {
+        ClassifyImage::supports_classification(&*self.inner)
     }
 
     #[pyo3(signature = (query, config=None))]

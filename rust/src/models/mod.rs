@@ -29,5 +29,6 @@ pub mod modernbert;
 pub mod paligemma;
 pub mod quantized_qwen3;
 pub mod qwen3;
+pub mod resnet;
 pub mod siglip;
 pub mod with_tracing;

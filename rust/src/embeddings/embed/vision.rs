@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::future::Future;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, Result};
 
@@ -32,9 +32,11 @@ impl VisionEmbedder {
                 revision,
                 token,
             )?))),
-            "Dinov2Model" => Ok(Self::VisionEncoder(Box::new(VisionEncoderEmbedder::new(
-                model_id, revision, token,
-            )?))),
+            "Dinov2Model" | "ResNetForImageClassification" | "ResNetModel" => {
+                Ok(Self::VisionEncoder(Box::new(
+                    VisionEncoderEmbedder::from_pretrained_hf(model_id, revision, token)?,
+                )))
+            }
             "ColPali" => Ok(Self::ColPali(Box::new(ColPaliEmbedder::new(
                 model_id, revision,
             )?))),
@@ -57,6 +59,39 @@ impl VisionEmbedder {
     }
 }
 
+impl ClassifyImage for VisionEmbedder {
+    fn classify_image<T: AsRef<Path>>(&self, image_path: T) -> anyhow::Result<Vec<f32>> {
+        match self {
+            Self::VisionEncoder(embedder) => embedder.classify_image(image_path),
+            _ => Err(anyhow!(
+                "model does not expose classification logits; use a vision model with a classifier head"
+            )),
+        }
+    }
+
+    fn classify_images<T: AsRef<Path>>(
+        &self,
+        image_paths: &[T],
+        batch_size: Option<usize>,
+    ) -> anyhow::Result<Vec<Vec<f32>>> {
+        match self {
+            Self::VisionEncoder(embedder) => {
+                embedder.classify_images(image_paths, batch_size)
+            }
+            _ => Err(anyhow!(
+                "model does not expose classification logits; use a vision model with a classifier head"
+            )),
+        }
+    }
+
+    fn supports_classification(&self) -> bool {
+        match self {
+            Self::VisionEncoder(embedder) => embedder.supports_classification(),
+            _ => false,
+        }
+    }
+}
+
 impl TextEmbed for VisionEmbedder {
     async fn embed(
         &self,
@@ -70,6 +105,18 @@ impl TextEmbed for VisionEmbedder {
             Self::Cohere(embedder) => embedder.embed(text_batch).await,
         }
     }
+}
+
+pub trait ClassifyImage {
+    fn classify_image<T: AsRef<Path>>(&self, image_path: T) -> anyhow::Result<Vec<f32>>;
+
+    fn classify_images<T: AsRef<Path>>(
+        &self,
+        image_paths: &[T],
+        batch_size: Option<usize>,
+    ) -> anyhow::Result<Vec<Vec<f32>>>;
+
+    fn supports_classification(&self) -> bool;
 }
 
 pub trait EmbedImage {

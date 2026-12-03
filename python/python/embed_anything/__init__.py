@@ -230,7 +230,9 @@ data = embed_anything.embed_file("test_files/document.pdf", embedder=model, conf
 Supported Embedding Models:
 ---------------------------
 - **Text Models**: BERT, Jina, Qwen3, Splade, ColBERT, Model2Vec
-- **Image Models**: CLIP, SigLip
+- **Image Models**: CLIP, SigLip, DINOv2, ResNet-18 (512-d features and 1000-d raw
+  ImageNet logits; feature-only ResNetModel checkpoints supported; unsharded
+  safetensors only)
 - **Audio Models**: Whisper, DistilWhisper
 - **Document Models**: ColPali
 - **Rerankers**: Jina Reranker, BGE Reranker, Qwen3 Reranker
