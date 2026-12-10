@@ -204,6 +204,54 @@ data = embed_anything.embed_file(
 --8<-- "examples/adapters/qdrant.py"
 ```
 
+## Using Floo Postgres
+
+[Floo](https://getfloo.com/) runs production web apps with managed Postgres. Its Postgres databases have the [pgvector](https://github.com/pgvector/pgvector) extension available, so the same database that backs your app can store and search embeddings: no separate vector database to provision.
+
+**Installation:**
+```bash
+pip install "psycopg[binary]" pgvector
+```
+
+**Basic Usage:**
+```python
+import embed_anything
+import os
+from embed_anything import EmbeddingModel, WhichModel
+from embed_anything.vectordb import FlooPostgresAdapter
+
+# Initialize the Floo Postgres adapter with your Floo database
+# connection string (Floo apps receive it as DATABASE_URL)
+adapter = FlooPostgresAdapter(
+    conninfo=os.environ["DATABASE_URL"]
+)
+
+# Create a table with a pgvector HNSW index
+adapter.create_index(
+    dimension=384,
+    metric="cosine",
+    index_name="documents"
+)
+
+# Load model and embed
+model = EmbeddingModel.from_pretrained_hf(
+    WhichModel.Bert,
+    model_id="sentence-transformers/all-MiniLM-L12-v2"
+)
+
+# Stream to Floo Postgres
+data = embed_anything.embed_file(
+    "test_files/document.pdf",
+    embedder=model,
+    adapter=adapter
+)
+```
+
+**Complete Example:**
+``` python
+--8<-- "examples/adapters/floo_postgres_db.py"
+```
+
 ## Using Milvus
 
 [Milvus](https://milvus.io/) is an open-source vector database built for scalable similarity search.
@@ -267,6 +315,7 @@ data = embed_anything.embed_directory(
 - **Weaviate**: Great for ML-powered applications, built-in classification
 - **Pinecone**: Managed service, zero infrastructure management
 - **Qdrant**: High performance, Rust-based, self-hosted
+- **Floo Postgres**: Managed Postgres with pgvector, embeddings live in the same database as your Floo app
 - **Milvus**: Scalable, cloud-native, production-grade
 
 ## Best Practices
