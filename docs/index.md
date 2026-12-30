@@ -1,5 +1,7 @@
-
-
+---
+title: "Fast embedding pipeline in Rust and Python"
+description: "Open-source embedding, inference and indexing pipeline built in Rust, with Python bindings. Text, PDFs, images and audio into your vector database."
+---
 <p align ="center">
 <img width=400 src = "https://res.cloudinary.com/dltwftrgc/image/upload/v1712504276/Projects/EmbedAnything_500_x_200_px_a4l8xu.png">
 </p>
@@ -36,6 +38,8 @@
 
 
 EmbedAnything is a minimalist, yet highly performant, modular, lightning-fast, lightweight, multisource, multimodal, and local embedding pipeline built in Rust. Whether you're working with text, images, audio, PDFs, websites, or other media, EmbedAnything streamlines the process of generating embeddings from various sources and seamlessly streaming (memory-efficient-indexing) them to a vector database. It supports dense, sparse, ONNX, model2vec and late-interaction embeddings, offering flexibility for a wide range of use cases.
+
+> **New from the makers of EmbedAnything:** [Pulsar](https://starlight-search.com/), the AI agent backend for self-healing workflows. [See how it works](https://starlight-search.com/workflows).
 
 <!-- TABLE OF CONTENTS -->
 <details>
@@ -98,6 +102,15 @@ The embedding process happens separetly from the main process, so as to maintain
 ➡️In-built chunking methods like semantic, late-chunking <br/>
 ➡️Supports range of models, Dense, Sparse, Late-interaction, ReRanker, ModernBert.<br />
 ➡️Memory Management: Rust enforces memory management simultaneously, preventing memory leaks and crashes that can plague other languages <br />
+
+## 🌟 Pulsar, from the team behind EmbedAnything
+
+EmbedAnything is built by [Starlight Search](https://starlight-search.com/). Our product is **[Pulsar](https://starlight-search.com/)**, the AI agent backend for self-healing workflows.
+
+- **[Pulsar Workflows](https://starlight-search.com/workflows)**: write a workflow in plain language and call it from your app with one API call. Every run is an AI agent in its own sandbox, so it can work around inputs you did not plan for.
+- **[Pulsar Agentic Workspace](https://starlight-search.com/workspace)**: AI colleagues for your team, each with its own secure computer.
+
+Use EmbedAnything to embed and index your data, and Pulsar to run the agents that work with it. You can [try four live workflows](https://starlight-search.com/playground) without an account.
 
 ## 🍓 Our Past Collaborations:
 
