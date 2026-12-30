@@ -1,10 +1,13 @@
-site_name: Starlight Search
+site_name: EmbedAnything
+site_description: Open-source embedding, inference and indexing pipeline built in Rust, with Python bindings. By Starlight Search, the makers of Pulsar.
+site_author: Starlight Search
 site_url: https://embed-anything.com/
 repo_url: https://github.com/StarlightSearch/EmbedAnything
 repo_name: StarlightSearch/EmbedAnything
 
 theme:
   name: "material"
+  custom_dir: overrides
   logo: "assets/128x128.png"
   favicon: "assets/icon.ico"
   icon:
@@ -103,4 +106,4 @@ extra:
     - icon: fontawesome/solid/envelope
       link: https://starlight-3.kit.com/f15e780cc7
 
-copyright: Copyright &copy; 2024 Starlight Search
+copyright: Copyright &copy; 2024 to 2026 <a href="https://starlight-search.com/">Starlight Search</a>, the makers of <a href="https://starlight-search.com/">Pulsar</a>
